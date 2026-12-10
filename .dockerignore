@@ -1,0 +1,9 @@
+.venv/
+.git/
+__pycache__/
+.pytest_cache/
+*.pyc
+docs/
+tests/
+prometheus/
+grafana/

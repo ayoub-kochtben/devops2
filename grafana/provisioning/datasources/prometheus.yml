@@ -1,0 +1,13 @@
+# Source de données créée automatiquement au démarrage de Grafana
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus           # identifiant fixe, utilisé par le dashboard
+    type: prometheus
+    access: proxy             # c'est le serveur Grafana qui interroge Prometheus
+    url: http://prometheus:9090   # "prometheus" = nom du service Docker Compose
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s       # même intervalle que le scrape_interval de Prometheus

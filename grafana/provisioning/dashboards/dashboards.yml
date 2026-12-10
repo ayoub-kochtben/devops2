@@ -1,0 +1,12 @@
+# Indique à Grafana où trouver les dashboards à charger au démarrage
+apiVersion: 1
+
+providers:
+  - name: devops2
+    folder: DevOps2           # dossier affiché dans Grafana
+    type: file
+    disableDeletion: true
+    allowUiUpdates: true      # on peut modifier le dashboard depuis l'interface
+    updateIntervalSeconds: 30 # relit les fichiers JSON toutes les 30 secondes
+    options:
+      path: /var/lib/grafana/dashboards

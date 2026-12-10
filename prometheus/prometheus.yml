@@ -1,0 +1,23 @@
+# Configuration de Prometheus
+
+global:
+  scrape_interval: 15s      # lire les métriques toutes les 15 secondes
+  evaluation_interval: 15s  # évaluer les règles d'alerte toutes les 15 secondes
+
+# Fichiers contenant les règles d'alerte
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  # L'API FastAPI : "api" est le nom du service dans docker-compose.yml
+  - job_name: "fastapi"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]
+        labels:
+          app: "devops2-api"
+
+  # Prometheus se surveille aussi lui-même
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

@@ -1,0 +1,52 @@
+# Règles d'alerte évaluées par Prometheus
+
+groups:
+  - name: fastapi-alerts
+    rules:
+      # L'API ne répond plus à Prometheus pendant 1 minute
+      - alert: ApiDown
+        expr: up{job="fastapi"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "L'API FastAPI est arrêtée"
+          description: "Prometheus n'arrive plus à lire {{ $labels.instance }} depuis plus d'1 minute."
+
+      # Plus de 5 % des requêtes finissent en erreur serveur (5xx)
+      - alert: HighServerErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="fastapi", status="5xx"}[2m]))
+            / sum(rate(http_requests_total{job="fastapi"}[2m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Taux d'erreurs 5xx élevé"
+          description: "{{ $value | humanizePercentage }} des requêtes renvoient une erreur 5xx."
+
+      # Plus de 20 % des requêtes finissent en erreur client (4xx :
+      # mauvaise clé API, élément introuvable, paramètres invalides...)
+      - alert: HighClientErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="fastapi", status="4xx"}[2m]))
+            / sum(rate(http_requests_total{job="fastapi"}[2m])) > 0.20
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Taux d'erreurs 4xx élevé"
+          description: "{{ $value | humanizePercentage }} des requêtes renvoient une erreur 4xx."
+
+      # 95 % des requêtes doivent répondre en moins de 500 ms
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="fastapi"}[5m]))
+          ) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Temps de réponse élevé"
+          description: "Le temps de réponse p95 est de {{ $value | humanizeDuration }}."
